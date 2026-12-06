@@ -1,0 +1,16 @@
+.gradle/
+**/build/
+**/run/
+**/logs/
+**/crash-reports/
+**/saves/
+.idea/
+.vscode/
+*.iml
+*.log
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+.env
+.env.*
+local.properties
+release-assets/

@@ -1,0 +1,10 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+rootProject.name = 'luoque-mc'
+include('twice-the-yield')
+project(':twice-the-yield').projectDir = file('twice-the-yield（事半功倍）')
