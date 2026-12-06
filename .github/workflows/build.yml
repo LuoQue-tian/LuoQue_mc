@@ -1,0 +1,60 @@
+name: Build Fabric mod
+on:
+  push:
+    paths:
+      - 'twice-the-yield（事半功倍）/**'
+      - 'gradle/**'
+      - '*.gradle'
+      - 'gradle.properties'
+      - '.github/workflows/build.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: python3 scripts/check_resources.py
+      - run: chmod +x gradlew
+      - run: ./gradlew :twice-the-yield:build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: twice-the-yield-fabric-1.21.11
+          path: twice-the-yield（事半功倍）/build/libs/*.jar
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: twice-the-yield-fabric-1.21.11
+          path: release-assets
+      - name: Publish versioned release if it does not exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: twice-the-yield-v1.0.0
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release already exists; leaving its assets unchanged."
+            exit 0
+          fi
+          (cd release-assets && sha256sum *.jar > SHA256SUMS.txt)
+          gh release create "$RELEASE_TAG" release-assets/*.jar release-assets/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" \
+            --title 'Twice the Yield（事半功倍）1.0.0 · Fabric 1.21.11' \
+            --notes-file 'twice-the-yield（事半功倍）/RELEASE_NOTES.md'

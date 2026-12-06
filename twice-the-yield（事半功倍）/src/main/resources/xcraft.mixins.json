@@ -1,0 +1,22 @@
+{
+  "package": "dev.polv.xcraft.mixin",
+  
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": ["client.OptionsMixin", "client.MinecraftClientMixin"],
+  "mixins": [
+    "AbstractFurnaceBlockEntityAccessor",
+    "BlockDropMultiplierMixin",
+    "CommandsMixin",
+    "CreeperMixin",
+    "DropSpawnMixin",
+    "EntityDropMultiplierMixin",
+    "FurnaceSpeedMultiplierMixin",
+    "WitherDropMultiplierMixin",
+    "XPMultiplierMixin"
+  ]
+}

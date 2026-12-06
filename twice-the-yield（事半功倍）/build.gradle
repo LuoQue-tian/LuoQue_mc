@@ -1,0 +1,61 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap'
+}
+
+version = '1.0.0'
+group = 'dev.luoque.mc'
+base { archivesName = 'twice-the-yield' }
+
+repositories { mavenCentral() }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.18.4'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+tasks.withType(Jar).configureEach {
+    from('LICENSE')
+    from('UPSTREAM-LICENSE.txt')
+    from('NOTICE.md')
+}
+tasks.named('remapJar') {
+    archiveFileName = "twice-the-yield-${project.version}+mc1.21.11-fabric.jar"
+}
+tasks.named('remapSourcesJar') {
+    archiveFileName = "twice-the-yield-${project.version}+mc1.21.11-fabric-sources.jar"
+}
+
+// Explicitly opt-in test companion; never included in the main distributable.
+if (providers.gradleProperty('localIntegration').isPresent()) {
+    sourceSets {
+        integration {
+            java.srcDir 'integration/java'
+            resources.srcDir 'integration/resources'
+            compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+            runtimeClasspath += sourceSets.main.runtimeClasspath
+        }
+    }
+    tasks.register('integrationJar', Jar) {
+        from sourceSets.integration.output
+        archiveBaseName = 'twice-the-yield-integration-test'
+        archiveClassifier = 'dev'
+    }
+    tasks.register('remapIntegrationJar', net.fabricmc.loom.task.RemapJarTask) {
+        dependsOn tasks.named('integrationJar')
+        inputFile = tasks.named('integrationJar', Jar).flatMap { it.archiveFile }
+        archiveBaseName = 'twice-the-yield-integration-test'
+        archiveClassifier = ''
+    }
+}
