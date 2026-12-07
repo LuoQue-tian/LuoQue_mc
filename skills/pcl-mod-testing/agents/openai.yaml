@@ -1,4 +1,0 @@
-interface:
-  display_name: "PCL 模组测试"
-  short_description: "使用 PCL 管理隔离测试实例、验证 Fabric 模组并整理兼容证据"
-  default_prompt: "使用 $pcl-mod-testing 在授权测试实例中启动 PCL 并验证 Minecraft 模组。"

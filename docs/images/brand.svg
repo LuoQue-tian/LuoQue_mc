@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Luoque Minecraft Workshop · 事半功倍">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b1220"/><stop offset="1" stop-color="#172a3d"/></linearGradient><linearGradient id="gem" x2="1" y2="1"><stop stop-color="#67e8f9"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs>
+  <rect width="1280" height="320" rx="24" fill="url(#bg)"/>
+  <path d="M1035 0v320M1135 0v320M1235 0v320M960 60h320M960 160h320M960 260h320" stroke="#293e50" stroke-width="1" opacity=".6"/>
+  <path d="m1080 80 95 55v110l-95 55-95-55V135z" fill="none" stroke="url(#gem)" stroke-width="3" opacity=".8"/>
+  <path d="m985 135 95 55 95-55m-95 55v110" fill="none" stroke="#67e8f9" stroke-width="2" opacity=".65"/>
+  <rect x="64" y="58" width="7" height="36" rx="3" fill="#5eead4"/>
+  <text x="91" y="84" fill="#99f6e4" font-family="Segoe UI,Arial,sans-serif" font-size="22" letter-spacing="3">LUOQUE / MINECRAFT WORKSHOP</text>
+  <text x="62" y="165" fill="#f8fafc" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="57" font-weight="700">事半功倍</text>
+  <text x="347" y="164" fill="#a9bed1" font-family="Segoe UI,Arial,sans-serif" font-size="28">Twice the Yield</text>
+  <text x="65" y="218" fill="#c4d3df" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="23">少些重复采集，多些建造时间。</text>
+  <text x="65" y="270" fill="#73d9ce" font-family="Segoe UI,Arial,sans-serif" font-size="19" letter-spacing="1">FABRIC  ·  1.21.1 / 1.21.11 / 26.3  ·  JAVA EDITION</text>
+</svg>

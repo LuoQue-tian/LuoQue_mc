@@ -1,6 +1,6 @@
-# 多版本测试：1.1.0-alpha.3
+# 多版本测试：1.1.0
 
-构建与配置断言、真正启动游戏、玩法结果是三种独立证据。当前三目标回归见[阶段5A报告](../docs/STAGE_5A_REVIEW.zh-CN.md)与[兼容矩阵](../docs/COMPATIBILITY.zh-CN.md)。普通玩家只安装主JAR。
+构建与配置断言、真正启动游戏、玩法结果是三种独立证据。当前三目标回归范围见[兼容矩阵](../docs/COMPATIBILITY.zh-CN.md)。普通玩家只安装主JAR。
 
 ## 常规检查
 
@@ -20,7 +20,7 @@ python scripts/package_release.py --output release-assets
 ./gradlew :twice-the-yield:remapIntegrationJar :mc-1.21.1:remapIntegrationJar :mc-26.3:integrationJar -PlocalIntegration
 ```
 
-生成每目标独立的 `twice-the-yield-integration-test-1.1.0-alpha.3.jar`。仅配合对应目标主JAR装入已授权的test实例，不分发到Release。游戏完全退出后备份世界及配置，再通过PCL启动，进入一次性生存测试世界。
+生成每目标独立的 `twice-the-yield-integration-test-1.1.0.jar`。仅配合对应目标主JAR装入已授权的test实例，不分发到Release。游戏完全退出后备份世界及配置，再通过PCL启动，进入一次性生存测试世界。
 
 夹具临时改动方块、实体、装备、经验和配置；finally恢复配置及部分玩家状态，不代表完整恢复世界，因此结束后退出游戏并从备份恢复测试世界。不得安装到正式游玩实例。
 
@@ -32,4 +32,4 @@ python scripts/package_release.py --output release-assets
 
 ## 手工交互与第三方
 
-按[安装教程](../docs/INSTALLATION.zh-CN.md)检查中文显示、按键、分页、输入与确认。当前已实测范围仅[兼容矩阵](../docs/COMPATIBILITY.zh-CN.md)所列精确环境；第三方能加载不等于所有功能通过。PCL操作见[本地skill](../skills/pcl-mod-testing/SKILL.md)，历史授权不扩展到未来其他实例。
+按[首页安装教程](../README.md#安装与升级)检查中文显示、按键、分页、输入与确认。当前已实测范围仅[兼容矩阵](../docs/COMPATIBILITY.zh-CN.md)所列精确环境；第三方能加载不等于所有功能通过。测试必须使用已获授权的独立实例，正式游玩环境不用于夹具回归。

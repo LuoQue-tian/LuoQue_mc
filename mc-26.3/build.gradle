@@ -1,5 +1,5 @@
 plugins { id 'net.fabricmc.fabric-loom' }
-version = '1.1.0-alpha.3'
+version = '1.1.0'
 group = 'dev.luoque.mc'
 base { archivesName = 'twice-the-yield' }
 repositories { mavenCentral() }

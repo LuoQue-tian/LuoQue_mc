@@ -1,0 +1,45 @@
+name: Sync published release notes
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/releases/*.zh-CN.md'
+permissions:
+  contents: read
+concurrency:
+  group: twice-the-yield-release-notes
+  cancel-in-progress: false
+jobs:
+  notes:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Sync only an existing current release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BEFORE_SHA: ${{ github.event.before }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 -c "import re,pathlib; v=re.search(r\"(?m)^version = '([^']+)'\", pathlib.Path('mc-1.21.1/build.gradle').read_text()).group(1); assert re.fullmatch(r'\d+\.\d+\.\d+(?:-alpha\.\d+)?',v); print(v)")
+          NOTES="docs/releases/$VERSION.zh-CN.md"
+          if [ "$EVENT_NAME" = push ] && ! git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- "$NOTES" | grep -Fxq "$NOTES"; then
+            exit 0
+          fi
+          TAG="twice-the-yield-v$VERSION"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            echo 'This version is not yet published; the build workflow owns its initial release.'
+            exit 0
+          fi
+          test "$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '.draft | not')" = true
+          mkdir release-checksums
+          gh release download "$TAG" --pattern SHA256SUMS.txt --dir release-checksums
+          python3 scripts/render_release_notes.py --notes "$NOTES" --checksums release-checksums/SHA256SUMS.txt --output rendered-notes.md
+          gh release edit "$TAG" --notes-file rendered-notes.md

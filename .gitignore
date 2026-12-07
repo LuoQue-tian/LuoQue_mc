@@ -16,3 +16,8 @@ local.properties
 release-assets/
 **/__pycache__/
 *.pyc
+/skills/
+/docs/STAGE_*
+/docs/*PROJECT_PLAN*
+/docs/PCL_*
+/docs/PROMOTION*

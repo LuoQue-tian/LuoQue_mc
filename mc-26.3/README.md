@@ -1,9 +1,9 @@
-# Minecraft 26.3 开发目标
+# 事半功倍 · Minecraft 26.3模块
 
-预发布版 1.1.0-alpha.3，Fabric Loader >=0.20.1，Java 25。当前实测 PCL 正式版 2.12.2、Loader 0.20.1；测试实例保留 Fabric API 0.169.0+26.3，主包未将其声明为强制依赖。
+[安装、使用与下载](../README.md#安装与升级) · [兼容记录](../docs/COMPATIBILITY.zh-CN.md) · [来源与修改说明](NOTICE.md)
 
-使用 Loom 无混淆构建，共用 `shared/` 配置、三分页菜单和语言资源；此目录仅承担游戏版本接口适配。F12 打开菜单，单人无需开启作弊。
+当前正式版1.1.0；游戏Java25，Fabric Loader最低声明0.20.1（实测同版本）。共用 `../shared` 的菜单、语言与配置，仅在本目录维护版本接口。
 
-构建：在仓库根目录运行 `gradlew.bat :mc-26.3:build`。产物位于 `build/libs/`，安装不带 `sources` 或 `integration-test` 的主 JAR。不要与原版 xCraft 同时安装。来源、许可与修改说明见本目录 NOTICE.md 和根目录文档。
+仓库根目录运行 `./gradlew :mc-26.3:build`，JDK25运行Gradle，JDK25编译本目标，输出在 `build/libs/`。测试辅助包不属于正常安装包。
 
-本地回归见[阶段5A报告](../docs/STAGE_5A_REVIEW.zh-CN.md)；阶段5A已核验，[1.1.0-alpha.3](https://github.com/LuoQue-tian/LuoQue_mc/releases/tag/twice-the-yield-v1.1.0-alpha.3)已发布且GitHub构建通过。玩家操作见[安装教程](../docs/INSTALLATION.zh-CN.md)。
+基于Pol Vallverdu的[xCraft](https://github.com/polvallverdu/xcraft)，保留[Apache-2.0许可](LICENSE)与[原始版权](UPSTREAM-LICENSE.txt)。

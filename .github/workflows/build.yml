@@ -76,13 +76,15 @@ jobs:
           import json, os, pathlib, re
           request = json.loads(pathlib.Path('.github/release-request.json').read_text())
           version = request['version']
-          assert re.fullmatch(r'\d+\.\d+\.\d+-alpha\.\d+', version)
-          assert request['channel'] == 'prerelease'
+          assert re.fullmatch(r'\d+\.\d+\.\d+(?:-alpha\.\d+)?', version)
+          channel = request['channel']
+          assert channel in ('stable', 'prerelease')
+          assert (channel == 'prerelease') == ('-alpha.' in version)
           for module in ('mc-1.21.1', 'mc-26.3', 'twice-the-yield（事半功倍）'):
               actual = re.search(r"(?m)^version = '([^']+)'", pathlib.Path(module, 'build.gradle').read_text()).group(1)
               assert actual == version
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write(f'requested=true\nversion={version}\n')
+              output.write(f'requested=true\nversion={version}\nchannel={channel}\n')
           PY
       - uses: actions/download-artifact@v4
         if: steps.request.outputs.requested == 'true'
@@ -94,12 +96,13 @@ jobs:
         run: |
           (cd built-assets && sha256sum -c SHA256SUMS.txt)
           python3 scripts/package_release.py --input-dir built-assets --output release-assets
-      - name: Publish a new prerelease without replacing old releases
+      - name: Publish the requested release without replacing old releases
         if: steps.request.outputs.requested == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ steps.request.outputs.version }}
+          CHANNEL: ${{ steps.request.outputs.channel }}
         run: |
           set -euo pipefail
           TAG="twice-the-yield-v$VERSION"
@@ -107,7 +110,9 @@ jobs:
             echo 'Release tag already exists; refusing to replace it.'
             exit 1
           fi
-          gh release create "$TAG" release-assets/* \
-            --target "$GITHUB_SHA" --prerelease \
-            --title "Twice the Yield（事半功倍）$VERSION · Fabric 1.21.1 / 1.21.11 / 26.3" \
+          FLAGS=(--prerelease)
+          if [ "$CHANNEL" = stable ]; then FLAGS=(--latest); fi
+          gh release create "$TAG" release-assets/*-fabric.jar release-assets/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" "${FLAGS[@]}" \
+            --title "事半功倍 · Twice the Yield $VERSION" \
             --notes-file release-assets/RELEASE_NOTES.zh-CN.md
