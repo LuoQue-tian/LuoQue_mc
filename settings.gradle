@@ -8,3 +8,7 @@ pluginManagement {
 rootProject.name = 'luoque-mc'
 include('twice-the-yield')
 project(':twice-the-yield').projectDir = file('twice-the-yield（事半功倍）')
+
+include('mc-1.21.1')
+
+include('mc-26.3')

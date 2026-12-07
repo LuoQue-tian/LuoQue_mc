@@ -14,6 +14,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.storage.loot.LootParams;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,7 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mixin(Block.class)
+@Mixin(BlockBehaviour.BlockStateBase.class)
 public abstract class BlockDropMultiplierMixin {
 
 	@Unique
@@ -32,14 +34,15 @@ public abstract class BlockDropMultiplierMixin {
 	private static final TagKey<Block> XCRAFT_FORGE_ORES = TagKey.create(Registries.BLOCK, xcraft$id("forge", "ores"));
 
 	@Inject(
-		method = "getDrops(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;",
+		method = "getDrops(Lnet/minecraft/world/level/storage/loot/LootParams$Builder;)Ljava/util/List;",
 		at = @At("RETURN"),
 		cancellable = true
 	)
-	private static void xcraft$multiplyOreDrops(BlockState state, ServerLevel level, BlockPos pos, BlockEntity blockEntity, Entity entity, ItemStack tool, CallbackInfoReturnable<List<ItemStack>> cir) {
+	private void xcraft$multiplyOreDrops(LootParams.Builder params, CallbackInfoReturnable<List<ItemStack>> cir) {
+		BlockState state = (BlockState) (Object) this;
 		String id = String.valueOf(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
 		boolean ore = xcraft$isOre(state, id);
-		// Its own blockDropMultipliers entry (any block), else the ores multiplier for ores
+		// One source-state hook covers vanilla and callers such as Liteminer, without double scaling.
 		int multiplier = XcraftConfig.blockMultiplier(id, ore);
 		if (multiplier <= 1) return;
 

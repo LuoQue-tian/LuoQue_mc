@@ -10,7 +10,7 @@ License: Apache License, Version 2.0; see LICENSE and UPSTREAM-LICENSE.txt.
 
 The block/mob/XP/furnace multiplier implementation, command infrastructure, stack splitting, and original icon derive from upstream. They are not claimed as newly authored original features of this project.
 
-Local changes maintained for LuoQue's Minecraft workshop:
+Initial 1.0 changes maintained for LuoQue's Minecraft workshop (historical baseline):
 
 - Added a client-only F12 menu and configurable key binding.
 - Added local-world owner validation without granting vanilla command permissions.
@@ -20,3 +20,10 @@ Local changes maintained for LuoQue's Minecraft workshop:
 - Retained the xcraft mod ID and instance-level config format for compatibility; this derivative replaces, rather than accompanies, upstream xCraft.
 
 Local changes were developed with AI coding assistance. This project does not claim endorsement by the xCraft author, Fabric, Mojang, or Microsoft.
+
+
+Development 1.1.0-alpha.1: added localized native mob/XP pages, standalone configuration migration and rule verification; removed furnace/command registration and special entity-spawn hooks. Block/mob/XP gameplay hooks continue to derive from xCraft.
+
+Development 1.1.0-alpha.2: added explicit Fabric targets for Minecraft 1.21.1, 1.21.11 and 26.3, sharing native menu layout, translations and configuration rules. The new twice-the-yield.json schema imports supported legacy rules without modifying xcraft.json. Moved block multiplication from Block.getDrops to BlockStateBase.getDrops to cover Liteminer's connected-block loot path without multiplying vanilla drops twice. Added configuration boundary verification and opt-in gameplay regression fixtures; fixtures are never included in the player-facing JAR. These changes do not claim universal mod compatibility or measured performance improvements.
+
+Development 1.1.0-alpha.3: added block-tag search and an all-ores shortcut, cross-page batch selection with count confirmation, atomic batch saving/reset, and conflict-aware one-step undo within the block-menu session. Stored rules remain individual source-block overrides. Cached immutable rule maps avoid reparsing all overrides for each drop. No universal compatibility or benchmark claim is made.

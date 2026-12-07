@@ -30,15 +30,9 @@ public abstract class EntityDropMultiplierMixin {
 		int multiplier = MultiplierUtil.mobMultiplier(self);
 		if (multiplier <= 1) return output;
 		return stack -> {
-			// Loot is multiplied here: never again as a charged-creeper head (DropSpawnMixin)
-			MultiplierUtil.MOB_HEAD.set(false);
+
 			MultiplierUtil.multiply(stack, multiplier, output);
 		};
 	}
 
-	/** A head marked by a charged creeper but never dropped must not apply to a later drop. */
-	@Inject(method = "dropAllDeathLoot", at = @At("TAIL"))
-	private void xcraft$clearMobHead(CallbackInfo ci) {
-		MultiplierUtil.MOB_HEAD.set(false);
-	}
 }

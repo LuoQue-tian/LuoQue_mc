@@ -1,28 +1,31 @@
 # Luoque's Minecraft Workshop
 
-Luoque 的 Minecraft DIY 模组集合。这里逐步收录我游玩 Minecraft 时使用的汉化、修改和小工具，每个项目独立说明来源、许可证、支持版本和安装方法。
-
-## 项目
+Luoque 的 Minecraft DIY 模组集合，收录汉化、修改和自用小工具，逐项说明来源、许可证、安装方法和实测版本。
 
 | 项目 | 功能 | 游戏与加载器 | 来源 |
 | --- | --- | --- | --- |
-| [Twice the Yield（事半功倍）](twice-the-yield（事半功倍）/) | 不开作弊，通过 F12 中文分类菜单配置方块掉落倍率 | Java 1.21.11 / Fabric | 基于 [xCraft](https://github.com/polvallverdu/xcraft) 汉化和优化 |
+| [Twice the Yield（事半功倍）](twice-the-yield（事半功倍）/) | 单人免作弊F12中文菜单：方块掉落、生物掉落、经验倍率；标签搜索与批量设置 | Java 1.21.1 / 1.21.11 / 26.3，分别提供Fabric JAR | 基于[xCraft](https://github.com/polvallverdu/xcraft)汉化、菜单整合与适配 |
 
-可安装 JAR 放在 [Releases](https://github.com/LuoQue-tian/LuoQue_mc/releases)，不把构建缓存或游戏文件放进源码仓库。
+当前源码候选：**1.1.0-alpha.3**。三版本已完成本机回归，发布资料正在审阅；[Releases](https://github.com/LuoQue-tian/LuoQue_mc/releases)中已发布的1.0.0仅适用于1.21.11。尚未发布的新包不要从旧版附件中寻找。
 
-## 约定
+- 玩家：[安装与菜单教程](docs/INSTALLATION.zh-CN.md)、[兼容记录](docs/COMPATIBILITY.zh-CN.md)、[反馈问题](https://github.com/LuoQue-tian/LuoQue_mc/issues/new/choose)。
+- 发布：[1.1.0-alpha.3更新说明](docs/releases/1.1.0-alpha.3.zh-CN.md)、[演示与介绍文案](docs/PROMOTION.zh-CN.md)。
+- 开发：[项目计划](docs/TWICE_THE_YIELD_PROJECT_PLAN.zh-CN.md)、[共享源码](shared/)、[PCL测试skill](skills/pcl-mod-testing/)。
 
-- 修改别人的项目时保留原作者署名，明确区分上游功能和本地改动。
-- 各项目分别遵循自己的许可证，详见项目目录；这个集合不改变上游许可。
-- 支持版本以各项目 README 和 Release 为准，不把未测试的后续游戏版本写成兼容。
-- 本仓库目前是模组集合，尚不是整合包。以后可将选定模组、配置和资源整理成独立整合包；不包含 Minecraft 本体、账户信息或私人存档。
+## 来源与范围
+
+项目保留上游署名和许可；事半功倍掉落核心来自Pol Vallverdu的xCraft，新增贡献见项目[NOTICE](twice-the-yield（事半功倍）/NOTICE.md)。不承诺全部Minecraft版本、所有启动器或所有模组兼容。
+
+本仓库目前是模组集合。以后可以另行整理选定模组、配置和资源作为整合包；发布时仍需逐项确认分发许可，不包含Minecraft本体、账户信息或私人存档。
 
 ## 构建
 
-使用 JDK 25 运行 Gradle，安装 JDK 21 作为 Minecraft 1.21.11 的编译工具链。Windows 用 `gradlew.bat`，Linux/macOS 用 `./gradlew`：
+使用JDK25运行Gradle，同时安装JDK21作为两个1.21.x目标的编译工具链。在仓库根目录运行（Windows使用`gradlew.bat`）：
 
-```text
-./gradlew :twice-the-yield:build
+```sh
+./gradlew :twice-the-yield:build :mc-1.21.1:build :mc-26.3:build
+python scripts/check_resources.py
+python scripts/package_release.py --output release-assets
 ```
 
-更具体的环境与测试方法见各项目说明。无需安装全局 Gradle。
+无需全局Gradle。每个目标的`check`包含70项配置/搜索断言；游戏测试夹具仅显式启用，不进入玩家安装包。CI构建不能代替实际游戏验收。

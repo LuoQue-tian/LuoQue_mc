@@ -1,46 +1,35 @@
-# 验证说明
+# 多版本测试：1.1.0-alpha.3
 
-## 资源检查
+构建与配置断言、真正启动游戏、玩法结果是三种独立证据。当前三目标回归见[阶段5A报告](../docs/STAGE_5A_REVIEW.zh-CN.md)与[兼容矩阵](../docs/COMPATIBILITY.zh-CN.md)。普通玩家只安装主JAR。
 
-在仓库根目录运行：
+## 常规检查
 
-```text
+在仓库根目录运行（Windows使用gradlew.bat）：
+
+```sh
+./gradlew :twice-the-yield:build :mc-1.21.1:build :mc-26.3:build
 python scripts/check_resources.py
+python scripts/package_release.py --output release-assets
 ```
 
-检查中英文菜单键、参数占位符和菜单引用是否一致。当前有 34 条双语菜单消息。
+每个目标check执行70项配置/搜索断言，包括范围、迁移、批量原子性、保存失败回滚和撤销冲突；双语资源检查覆盖69条消息。打包脚本检查精确版本、依赖、许可文件，排除测试夹具、私有配置和存档；拒绝覆盖非空输出目录。
 
-## 游戏集成检查
+## 可选游戏夹具
 
-通过显式开关构建独立测试伴随包：
-
-```text
-./gradlew :twice-the-yield:build :twice-the-yield:remapIntegrationJar -PlocalIntegration
+```sh
+./gradlew :twice-the-yield:remapIntegrationJar :mc-1.21.1:remapIntegrationJar :mc-26.3:integrationJar -PlocalIntegration
 ```
 
-它在 `build/libs/` 中产生额外的 `twice-the-yield-integration-test-1.0.0.jar`。只装入临时测试实例，不是正常游玩依赖，也不放入 Release。
+生成每目标独立的 `twice-the-yield-integration-test-1.1.0-alpha.3.jar`。仅配合对应目标主JAR装入已授权的test实例，不分发到Release。游戏完全退出后备份世界及配置，再通过PCL启动，进入一次性生存测试世界。
 
-测试前建立关闭作弊的单人生存世界，并让下界石英矿石保持 1 倍。
+夹具临时改动方块、实体、装备、经验和配置；finally恢复配置及部分玩家状态，不代表完整恢复世界，因此结束后退出游戏并从备份恢复测试世界。不得安装到正式游玩实例。
 
-1. 伴随包核对石英矿、石英块、白色羊毛、箱子、活塞在原版分类中的归属。
-2. 在测试玩家上方寻找空位，临时放石英矿并通过真实玩家破坏流程核对 1 个石英。
-3. 用 F12 菜单设为 64 倍，伴随包核对真实掉落为 64 个、堆叠合法、没有原版管理员权限。
-4. 用菜单恢复 1 倍，核对重新掉落 1 个。
+检查原版方块破坏、时运、精准采集、合法堆叠、修补和XP拾取、普通生物优先级与凋灵专用死亡掉落。凋灵路径直接调用原版方法，不是完整Boss战。仅1.21.11安装了对应Liteminer时检查真实三块连锁x64=192。
 
-伴随包恢复原手持物并清理自己生成的石英物品和方块；会产生采矿经验。不要在正式存档使用。它不发送聊天指令、不打开作弊，普通 UI 分类和存档保存仍需要手动操作检查。
+批量夹具在核心回归后调用真实原生按钮处理程序，38项检查包括标签、跨页选择、取消/重选保留输入、确认、真实x4破坏、配置重载、默认恢复和撤销。它会打开菜单暂停，不把全部检查描述为手工鼠标操作。
 
-## 人工界面检查
+日志应包含 `STAGE5 ALL GAMEPLAY CHECKS PASSED`、奖励两组PASS及 `BATCH_INTEGRATION ALL CHECKS PASSED checks=38 ores=19`。存在失败或未完成时不得标记通过。退出游戏、移除辅助JAR、还原备份，核对主JAR与交付哈希一致。
 
-- F12 打开菜单；中文名称与 ID 搜索均有效。
-- 搜 `quartz`：自然类显示矿石，建筑类显示石英建筑块，红石类无结果且保存禁用。
-- 筛选、换页、选择条目和只看已配置能组合使用。
-- 输入 0、负数、非数字或大于 64 的值不能覆盖有效规则。
-- 完整退出并重启后保存值仍在；Escape 取消未保存输入。
-- 检查保存后的测试世界 `allowCommands` 仍关闭。
-- 结束后移除测试伴随包，再启动确认正常游玩只需主模组。
+## 手工交互与第三方
 
-## 验证边界
-
-测试基准为 Windows、Minecraft 1.21.11、Java 21、Fabric Loader 0.18.4，PCL 正式版 2.12.2 创建的单人测试实例。测试实例有 Fabric API 0.141.7+1.21.11。
-
-未进行正式整合包、Liteminer、Essential、局域网或专用服务器的全面联测。构建日志中的 `increaseDroppedSkulls` 可选注入警告继承自上游，不以构建成功代替所有特殊掉落路径测试。
+按[安装教程](../docs/INSTALLATION.zh-CN.md)检查中文显示、按键、分页、输入与确认。当前已实测范围仅[兼容矩阵](../docs/COMPATIBILITY.zh-CN.md)所列精确环境；第三方能加载不等于所有功能通过。PCL操作见[本地skill](../skills/pcl-mod-testing/SKILL.md)，历史授权不扩展到未来其他实例。

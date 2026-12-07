@@ -1,0 +1,54 @@
+plugins { id 'net.fabricmc.fabric-loom' }
+version = '1.1.0-alpha.3'
+group = 'dev.luoque.mc'
+base { archivesName = 'twice-the-yield' }
+repositories { mavenCentral() }
+dependencies {
+    minecraft 'com.mojang:minecraft:26.3'
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+}
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25 }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+    filesMatching('xcraft.mixins.json') { filter { line -> line.replace('JAVA_21', 'JAVA_25') } }
+}
+tasks.withType(Jar).configureEach { from('LICENSE'); from('UPSTREAM-LICENSE.txt'); from('NOTICE.md') }
+tasks.named('jar') { archiveFileName = "twice-the-yield-${project.version}+mc26.3-fabric.jar" }
+tasks.named('sourcesJar') { archiveFileName = "twice-the-yield-${project.version}+mc26.3-fabric-sources.jar" }
+sourceSets.main.java.srcDir(rootProject.file('shared/src/main/java'))
+sourceSets.main.java.srcDir(rootProject.file('shared/minecraft/src/main/java'))
+sourceSets.main.resources.srcDir(rootProject.file('shared/minecraft/src/main/resources'))
+sourceSets {
+    verification {
+        java.srcDir rootProject.file('twice-the-yield（事半功倍）/verification/java')
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+tasks.register('configTest', JavaExec) {
+    dependsOn tasks.named('verificationClasses')
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'dev.polv.xcraft.config.ConfigRulesTest'
+}
+tasks.named('check') { dependsOn tasks.named('configTest') }
+
+// Opt-in helper is built separately; never included in the player-facing mod.
+if (providers.gradleProperty('localIntegration').isPresent()) {
+    sourceSets {
+        integration {
+            java.srcDir 'integration/java'
+            resources.srcDir 'integration/resources'
+            compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+            runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+        }
+    }
+    tasks.register('integrationJar', Jar) {
+        from sourceSets.integration.output
+        archiveFileName = "twice-the-yield-integration-test-${project.version}.jar"
+    }
+}

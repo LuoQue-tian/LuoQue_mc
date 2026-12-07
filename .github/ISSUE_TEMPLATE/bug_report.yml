@@ -1,0 +1,28 @@
+name: 事半功倍问题反馈
+description: 报告加载、菜单、掉落或经验问题
+title: '[事半功倍] '
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: 精确版本
+      description: Minecraft、Fabric Loader、Java、模组版本和启动器版本
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤与数量
+      description: 来源方块/生物、工具附魔、倍率、预期与实际数量，以及是否默认配置也发生
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: 其他模组及版本
+      description: 附上有关模组列表，不上传第三方JAR或私人存档
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志或截图
+      description: 先删去账号、地址、令牌、私人聊天；不要粘贴完整启动命令。可只截取报错附近内容。

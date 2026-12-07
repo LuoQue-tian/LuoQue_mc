@@ -3,7 +3,7 @@
   "id": "xcraft",
   "version": "${version}",
   "name": "Twice the Yield（事半功倍）",
-  "description": "Based on xCraft: localized block-drop multiplier with a searchable, categorized F12 menu.",
+  "description": "Based on xCraft: localized F12 menus for block drops, mob loot and XP. No furnace acceleration or commands.",
   "authors": [
     "Pol Vallverdu (xCraft upstream)",
     "LuoQue (localization and UI project)"

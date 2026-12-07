@@ -3,10 +3,15 @@ on:
   push:
     paths:
       - 'twice-the-yield（事半功倍）/**'
+      - 'shared/**'
+      - 'mc-1.21.1/**'
+      - 'mc-26.3/**'
+      - 'scripts/**'
       - 'gradle/**'
       - '*.gradle'
       - 'gradle.properties'
       - '.github/workflows/build.yml'
+      - '.github/release-request.json'
   pull_request:
   workflow_dispatch:
 permissions:
@@ -25,11 +30,28 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: python3 scripts/check_resources.py
       - run: chmod +x gradlew
-      - run: ./gradlew :twice-the-yield:build --no-daemon
+      - run: ./gradlew :twice-the-yield:build :mc-1.21.1:build :mc-26.3:build --no-daemon
+      - run: python3 scripts/package_release.py --output release-assets
       - uses: actions/upload-artifact@v4
         with:
           name: twice-the-yield-fabric-1.21.11
-          path: twice-the-yield（事半功倍）/build/libs/*.jar
+          path: release-assets/*+mc1.21.11-fabric*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: twice-the-yield-fabric-1.21.1
+          path: release-assets/*+mc1.21.1-fabric*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: twice-the-yield-fabric-26.3
+          path: release-assets/*+mc26.3-fabric*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: twice-the-yield-release-bundle
+          path: release-assets/*
+          if-no-files-found: error
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
@@ -38,23 +60,54 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
         with:
-          name: twice-the-yield-fabric-1.21.11
-          path: release-assets
-      - name: Publish versioned release if it does not exist
+          fetch-depth: 0
+      - name: Check explicit release request in this push
+        id: request
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if ! git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- .github/release-request.json | grep -qx '.github/release-request.json'; then
+            echo 'requested=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          request = json.loads(pathlib.Path('.github/release-request.json').read_text())
+          version = request['version']
+          assert re.fullmatch(r'\d+\.\d+\.\d+-alpha\.\d+', version)
+          assert request['channel'] == 'prerelease'
+          for module in ('mc-1.21.1', 'mc-26.3', 'twice-the-yield（事半功倍）'):
+              actual = re.search(r"(?m)^version = '([^']+)'", pathlib.Path(module, 'build.gradle').read_text()).group(1)
+              assert actual == version
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'requested=true\nversion={version}\n')
+          PY
+      - uses: actions/download-artifact@v4
+        if: steps.request.outputs.requested == 'true'
+        with:
+          name: twice-the-yield-release-bundle
+          path: built-assets
+      - name: Verify release artifacts again
+        if: steps.request.outputs.requested == 'true'
+        run: |
+          (cd built-assets && sha256sum -c SHA256SUMS.txt)
+          python3 scripts/package_release.py --input-dir built-assets --output release-assets
+      - name: Publish a new prerelease without replacing old releases
+        if: steps.request.outputs.requested == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: twice-the-yield-v1.0.0
+          VERSION: ${{ steps.request.outputs.version }}
         run: |
           set -euo pipefail
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "Release already exists; leaving its assets unchanged."
-            exit 0
+          TAG="twice-the-yield-v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo 'Release tag already exists; refusing to replace it.'
+            exit 1
           fi
-          (cd release-assets && sha256sum *.jar > SHA256SUMS.txt)
-          gh release create "$RELEASE_TAG" release-assets/*.jar release-assets/SHA256SUMS.txt \
-            --target "$GITHUB_SHA" \
-            --title 'Twice the Yield（事半功倍）1.0.0 · Fabric 1.21.11' \
-            --notes-file 'twice-the-yield（事半功倍）/RELEASE_NOTES.md'
+          gh release create "$TAG" release-assets/* \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Twice the Yield（事半功倍）$VERSION · Fabric 1.21.1 / 1.21.11 / 26.3" \
+            --notes-file release-assets/RELEASE_NOTES.zh-CN.md

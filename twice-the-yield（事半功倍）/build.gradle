@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap'
 }
 
-version = '1.0.0'
+version = '1.1.0-alpha.3'
 group = 'dev.luoque.mc'
 base { archivesName = 'twice-the-yield' }
 
@@ -59,3 +59,24 @@ if (providers.gradleProperty('localIntegration').isPresent()) {
         archiveClassifier = ''
     }
 }
+
+// Shared rules have no Minecraft imports; future target modules compile the same sources.
+sourceSets.main.java.srcDir(rootProject.file('shared/src/main/java'))
+sourceSets {
+    verification {
+        java.srcDir 'verification/java'
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+tasks.register('configTest', JavaExec) {
+    dependsOn tasks.named('verificationClasses')
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'dev.polv.xcraft.config.ConfigRulesTest'
+}
+tasks.named('check') { dependsOn tasks.named('configTest') }
+
+sourceSets.main.java.srcDir(rootProject.file('shared/minecraft/src/main/java'))
+sourceSets.main.resources.srcDir(rootProject.file('shared/minecraft/src/main/resources'))
+
+sourceSets.main.java.srcDir(rootProject.file('shared/legacy/src/main/java'))
