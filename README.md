@@ -6,7 +6,7 @@ Luoque 的 Minecraft DIY 模组集合，收录汉化、修改和自用小工具�
 | --- | --- | --- | --- |
 | [Twice the Yield（事半功倍）](twice-the-yield（事半功倍）/) | 单人免作弊F12中文菜单：方块掉落、生物掉落、经验倍率；标签搜索与批量设置 | Java 1.21.1 / 1.21.11 / 26.3，分别提供Fabric JAR | 基于[xCraft](https://github.com/polvallverdu/xcraft)汉化、菜单整合与适配 |
 
-当前源码候选：**1.1.0-alpha.3**。三版本已完成本机回归，发布资料正在审阅；[Releases](https://github.com/LuoQue-tian/LuoQue_mc/releases)中已发布的1.0.0仅适用于1.21.11。尚未发布的新包不要从旧版附件中寻找。
+当前预发布：**[1.1.0-alpha.3](https://github.com/LuoQue-tian/LuoQue_mc/releases/tag/twice-the-yield-v1.1.0-alpha.3)**，分别支持Minecraft Java 1.21.1、1.21.11和26.3。GitHub构建与发布通过，三个主JAR和三个源码JAR均与本地实测包SHA256一致。旧1.0.0仅支持1.21.11，继续保留。
 
 - 玩家：[安装与菜单教程](docs/INSTALLATION.zh-CN.md)、[兼容记录](docs/COMPATIBILITY.zh-CN.md)、[反馈问题](https://github.com/LuoQue-tian/LuoQue_mc/issues/new/choose)。
 - 发布：[1.1.0-alpha.3更新说明](docs/releases/1.1.0-alpha.3.zh-CN.md)、[演示与介绍文案](docs/PROMOTION.zh-CN.md)。

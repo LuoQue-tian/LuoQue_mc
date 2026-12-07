@@ -1,6 +1,6 @@
 # 事半功倍：介绍与演示资料
 
-状态：1.1.0-alpha.3发布审阅稿，尚未对外发帖。以下文字可在新Release发布后使用，发布前勿暗示新附件已经可下载。
+状态：[1.1.0-alpha.3](https://github.com/LuoQue-tian/LuoQue_mc/releases/tag/twice-the-yield-v1.1.0-alpha.3)已发布；本项目尚未自动对外发帖。下列介绍可用于分享，录像仍为待录分镜。
 
 ## 简短介绍
 

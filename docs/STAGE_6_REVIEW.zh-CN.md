@@ -1,6 +1,6 @@
 # 阶段六：发布与宣传资料审阅
 
-日期：2026-12-07。阶段5及5A已获用户授权通过，候选保持 **1.1.0-alpha.3**。**用户已明确授权“把这三版本传GitHub上吧”，现执行上传和预发布。** 最终远端结果在本报告末尾更新。
+日期：2026-12-07。阶段5及5A已获用户授权通过，候选保持 **1.1.0-alpha.3**。**用户授权上传后，三版本预发布已完成并核验。** 过程与最终远端证据见下文。
 
 ## 本轮交付
 
@@ -41,3 +41,13 @@
 ## 用户授权发布（2026-12-07）
 
 发布准备核验后，用户明确要求上传三版本。连接器create_blob写入成功，旧403本次未复现；因连接器无Release写入/二进制附件接口，使用仓库Actions发布。新增显式release-request.json；只有本次push更改此文件且三目标构建通过才创建对应预发布，普通源码push不会自动改版发布。发布附件由CI从同一提交重建，附独立校验值。旧1.0.0保持不变。
+
+## 发布完成证据
+
+- [Release](https://github.com/LuoQue-tian/LuoQue_mc/releases/tag/twice-the-yield-v1.1.0-alpha.3)：公开预发布，三个主JAR、三个源码JAR、SHA256SUMS和发布说明共8个附件。
+- [GitHub Actions](https://github.com/LuoQue-tian/LuoQue_mc/actions/runs/47816567588)：build及release均success；每目标70项配置断言通过，69条双语资源检查通过，构建1分19秒。
+- 玩法及构建来源提交：`bc45c7f3c390273be84f37f7228e6223dc46a6cd`；发布后文档同步为后续独立提交，不修改已发布JAR。
+- 8个公开附件实际下载并核对GitHub SHA256，清单内6个JAR再次校验通过；六个JAR逐字节与阶段5A本地实测包完全一致。CI重建此次恰好可复现，不外推所有后续构建。
+- 旧1.0.0的附件ID、大小和SHA256保持不变。源码123个文件在上传时逐一核对远端blob与本地一致。
+- 当前发布说明通过独立文档同步任务更新正文及说明MD附件，不改动三个主JAR、源码JAR或校验清单；普通文档更新不触发新版JAR发布。
+- 本地发布证据在工作区外层development-archive/github-publication，实际下载附件在release-assets/stage-6-github；不上传私人日志或世界。

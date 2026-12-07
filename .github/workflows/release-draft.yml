@@ -1,6 +1,10 @@
 name: Prepare Fabric prerelease draft
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/releases/*.zh-CN.md'
 permissions:
   contents: read
 concurrency:
@@ -8,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   draft:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -41,3 +45,31 @@ jobs:
             --target "$GITHUB_SHA" --draft --prerelease \
             --title "Twice the Yield（事半功倍）$VERSION · Fabric 1.21.1 / 1.21.11 / 26.3" \
             --notes-file release-assets/RELEASE_NOTES.zh-CN.md
+  notes:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Sync only current published prerelease notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 -c "import re,pathlib; v=re.search(r\"(?m)^version = '([^']+)'\", pathlib.Path('mc-1.21.1/build.gradle').read_text()).group(1); assert re.fullmatch(r'\d+\.\d+\.\d+-alpha\.\d+',v); print(v)")
+          NOTES="docs/releases/$VERSION.zh-CN.md"
+          if ! git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA" -- "$NOTES" | grep -Fxq "$NOTES"; then
+            echo 'Current prerelease notes unchanged.'
+            exit 0
+          fi
+          TAG="twice-the-yield-v$VERSION"
+          test "$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '.prerelease and (.draft | not)')" = true
+          gh release edit "$TAG" --notes-file "$NOTES"
+          mkdir notes-asset
+          cp "$NOTES" notes-asset/RELEASE_NOTES.zh-CN.md
+          gh release upload "$TAG" notes-asset/RELEASE_NOTES.zh-CN.md --clobber

@@ -1,6 +1,6 @@
 # Twice the Yield（事半功倍）— Minecraft 1.21.1
 
-当前候选 `1.1.0-alpha.3`，阶段5A已核验，阶段六发布资料审阅中；不是已发布的正式版。
+当前预发布[1.1.0-alpha.3](https://github.com/LuoQue-tian/LuoQue_mc/releases/tag/twice-the-yield-v1.1.0-alpha.3)已发布，阶段5A及GitHub构建核验通过。
 
 - Minecraft Java 1.21.1；本包保守声明 Fabric Loader >=0.20.1，实际测试 0.20.1；更老 Loader 尚未回测。
 - Java 21；Fabric API 不属于声明的强制依赖，但本轮实例保留 0.116.19+1.21.1。

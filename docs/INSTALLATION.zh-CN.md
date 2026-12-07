@@ -1,6 +1,6 @@
 # 安装与菜单教程：1.1.0-alpha.3
 
-当前为发布审阅中的候选。下载入口是仓库[Releases](https://github.com/LuoQue-tian/LuoQue_mc/releases)，确认页面标题和附件版本为1.1.0-alpha.3；只有1.0.0时表示新版尚未发布。勿把1.0.0装入1.21.1或26.3。
+当前预发布[1.1.0-alpha.3](https://github.com/LuoQue-tian/LuoQue_mc/releases/tag/twice-the-yield-v1.1.0-alpha.3)已发布。选择对应游戏版本的主JAR；旧1.0.0仅支持1.21.11，勿装入1.21.1或26.3。
 
 ## 选择安装包
 

@@ -4,7 +4,7 @@
 
 基于[Pol Vallverdu的xCraft 2.2.0](https://github.com/polvallverdu/xcraft)。掉落引擎来自上游，本项目贡献包括汉化、原生菜单整合、规则保存、批量交互、多版本适配及测试；不是xCraft官方发行版。
 
-当前候选**1.1.0-alpha.3**，已完成三目标本机回归，发布审阅中。已发布1.0.0的功能和配置格式不同，旧版说明见[RELEASE_NOTES.md](RELEASE_NOTES.md)。
+当前预发布**[1.1.0-alpha.3](https://github.com/LuoQue-tian/LuoQue_mc/releases/tag/twice-the-yield-v1.1.0-alpha.3)**已发布，三目标本机回归及GitHub构建通过。已发布1.0.0的功能和配置格式不同，旧版说明见[RELEASE_NOTES.md](RELEASE_NOTES.md)。
 
 ## 版本与安装
 
